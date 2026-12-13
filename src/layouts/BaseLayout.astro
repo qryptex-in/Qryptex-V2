@@ -6,6 +6,7 @@ import SEO, { type Props as SEOProps } from "../components/seo/SEO.astro";
 import Navbar from "../components/navigation/Navbar.astro";
 import Footer from "../components/navigation/Footer.astro";
 import MobileHomeButton from "../components/ui/MobileHomeButton.astro";
+import RagChatbot from "../components/chat/RagChatbot.astro";
 
 interface Props extends SEOProps {}
 
@@ -100,6 +101,7 @@ const {
 
       <Footer />
       <MobileHomeButton />
+      <RagChatbot />
     </div>
   </body>
 </html>

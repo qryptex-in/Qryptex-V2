@@ -1,0 +1,9 @@
+# Local secrets/vars for `wrangler dev` inside apps/worker
+# Copy to `apps/worker/.dev.vars` (gitignored via .gitignore or never commit real keys)
+
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
+SESSION_SIGNING_SECRET=change-this-to-a-long-random-secret
+ALLOWED_ORIGINS=http://localhost:4321,https://qryptex.in
+MAX_USERS=5
+MAX_CONCURRENT_AGENT_SLOTS=4

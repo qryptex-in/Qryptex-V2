@@ -1,0 +1,14 @@
+{
+  "name": "@qryptex/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@qryptex/adapters-cloudflare": "workspace:*",
+    "@qryptex/core": "workspace:*",
+    "@qryptex/providers-gemini": "workspace:*"
+  }
+}

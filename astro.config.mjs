@@ -1,14 +1,13 @@
 import { defineConfig } from "astro/config";
-import vercel from "@astrojs/vercel";
-import tailwindcss from "@tailwindcss/vite";
+import cloudflare from "@astrojs/cloudflare";
 import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   site: "https://qryptex.in",
   trailingSlash: "never",
 
-  // Static output with Vercel adapter for speed and clean serverless API support
-  adapter: vercel({ imageService: true }),
+  // Hybrid static + Worker SSR on Cloudflare Workers; pre-compile local images at build time
+  adapter: cloudflare({ imageService: "compile" }),
 
   integrations: [
     sitemap({
@@ -16,8 +15,7 @@ export default defineConfig({
         !page.includes("/errors/") &&
         !page.includes("/api/"),
       serialize(item) {
-        // Note: @astrojs/sitemap strips trailing slash on root automatically when trailingSlash === "never".
-        // Keep non-root URLs normalized without trailing slashes to match vercel.json.
+        // Keep non-root URLs normalized without trailing slashes to match html_handling: "drop-trailing-slash".
         if (item.url !== "https://qryptex.in/" && item.url.endsWith("/")) {
           item.url = item.url.slice(0, -1);
         }
@@ -25,12 +23,6 @@ export default defineConfig({
       },
     }),
   ],
-
-  vite: {
-    plugins: [
-      tailwindcss(),
-    ],
-  },
 
   prefetch: {
     prefetchAll: true,

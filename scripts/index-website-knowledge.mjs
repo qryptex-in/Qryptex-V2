@@ -1,0 +1,186 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = process.cwd();
+const DIST_CLIENT = path.join(ROOT, "dist", "client");
+const SEED_JSON_OUT = path.join(ROOT, "packages", "core", "src", "knowledge", "qryptex-seed.json");
+const D1_SEED_SQL_OUT = path.join(
+  ROOT,
+  "packages",
+  "adapters-cloudflare",
+  "migrations",
+  "0002_seed_knowledge.sql"
+);
+
+function decodeEntities(str) {
+  return str
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&rarr;/g, "->")
+    .replace(/&mdash;/g, "-")
+    .replace(/&ndash;/g, "-")
+    .replace(/&copy;/g, "(c)")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function stripTags(html) {
+  return decodeEntities(
+    html
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+      .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+  );
+}
+
+function extractTitle(html, fallback) {
+  const m = html.match(/<title>([\s\S]*?)<\/title>/i);
+  return m ? decodeEntities(m[1]).replace(/\s*\|\s*Qryptex.*$/i, "") : fallback;
+}
+
+function extractMainSections(html) {
+  const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+  const body = mainMatch ? mainMatch[1] : html;
+  const sections = [...body.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/gi)].map((m) => m[1]);
+  return sections.length > 0 ? sections : [body];
+}
+
+function collectDistPages(dir, base = "") {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const rel = path.posix.join(base, entry.name);
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectDistPages(full, rel));
+    } else if (entry.isFile() && entry.name === "index.html") {
+      const route = base === "" ? "/" : `/${base}`;
+      if (!route.startsWith("/errors/") && !route.startsWith("/api/")) {
+        results.push({ route, file: full });
+      }
+    }
+  }
+  return results.sort((a, b) => a.route.localeCompare(b.route));
+}
+
+function deriveKeywords(text, title, route) {
+  const base = `${title} ${route} ${text}`
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 4);
+  const counts = new Map();
+  for (const w of base) counts.set(w, (counts.get(w) ?? 0) + 1);
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 12)
+    .map(([word]) => word);
+}
+
+function sqlEscape(str) {
+  return String(str).replace(/'/g, "''");
+}
+
+function buildChunks() {
+  const chunks = [];
+  const pages = collectDistPages(DIST_CLIENT);
+
+  if (pages.length > 0) {
+    for (const { route, file } of pages) {
+      const html = fs.readFileSync(file, "utf8");
+      const title = extractTitle(html, route === "/" ? "Qryptex Home" : route);
+      const url = `https://qryptex.in${route === "/" ? "" : route}`;
+      const sections = extractMainSections(html);
+
+      sections.forEach((secHtml, idx) => {
+        const headingMatch = secHtml.match(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/i);
+        const sectionTitle = headingMatch
+          ? stripTags(headingMatch[1])
+          : `Section ${idx + 1}`;
+        const text = stripTags(secHtml);
+        if (text.length < 40) return;
+
+        // Split long sections into <= 1200 char chunks cleanly
+        const sliceSize = 1200;
+        for (let offset = 0, part = 0; offset < text.length; offset += sliceSize, part++) {
+          const content = text.slice(offset, offset + sliceSize).trim();
+          if (content.length < 30) continue;
+          const slug = route === "/" ? "home" : route.slice(1).replace(/\//g, "-");
+          chunks.push({
+            id: `web-${slug}-s${idx + 1}-p${part + 1}`,
+            url,
+            title,
+            section: sectionTitle,
+            content,
+            keywords: deriveKeywords(content, `${title} ${sectionTitle}`, route),
+          });
+        }
+      });
+    }
+  }
+
+  // Always include structured llms.txt summary & contact chunk
+  const llmsPath = path.join(ROOT, "public", "llms.txt");
+  if (fs.existsSync(llmsPath)) {
+    const llmsText = fs.readFileSync(llmsPath, "utf8").trim();
+    chunks.push({
+      id: "web-llms-overview",
+      url: "https://qryptex.in/",
+      title: "Qryptex Overview & Contact",
+      section: "Company Summary",
+      content: llmsText.replace(/\s+/g, " ").trim(),
+      keywords: [
+        "qryptex",
+        "cybersecurity",
+        "post-quantum",
+        "pqc",
+        "quantum",
+        "rag",
+        "ai",
+        "contact",
+      ],
+    });
+  }
+
+  return chunks;
+}
+
+const chunks = buildChunks();
+fs.mkdirSync(path.dirname(SEED_JSON_OUT), { recursive: true });
+fs.writeFileSync(SEED_JSON_OUT, JSON.stringify(chunks, null, 2) + "\n", "utf8");
+
+fs.mkdirSync(path.dirname(D1_SEED_SQL_OUT), { recursive: true });
+const sqlLines = [
+  "-- Auto-generated by scripts/index-website-knowledge.mjs",
+  "DELETE FROM knowledge_fts;",
+  "DELETE FROM knowledge_documents;",
+  ...chunks.flatMap((c) => [
+    `INSERT INTO knowledge_documents (id, url, title, section, content, keywords_json) VALUES ('${sqlEscape(c.id)}', '${sqlEscape(c.url)}', '${sqlEscape(c.title)}', '${sqlEscape(c.section)}', '${sqlEscape(c.content)}', '${sqlEscape(JSON.stringify(c.keywords))}');`,
+    `INSERT INTO knowledge_fts (id, title, section, content) VALUES ('${sqlEscape(c.id)}', '${sqlEscape(c.title)}', '${sqlEscape(c.section)}', '${sqlEscape(c.content)}');`,
+  ]),
+];
+fs.writeFileSync(D1_SEED_SQL_OUT, sqlLines.join("\n") + "\n", "utf8");
+
+// Sync prompts/qryptex-assistant.md -> packages/core/src/prompts/default-instructions.ts for Cloudflare Workers
+const promptMdPath = path.join(ROOT, "prompts", "qryptex-assistant.md");
+const promptTsOut = path.join(
+  ROOT,
+  "packages",
+  "core",
+  "src",
+  "prompts",
+  "default-instructions.ts"
+);
+if (fs.existsSync(promptMdPath)) {
+  const mdText = fs.readFileSync(promptMdPath, "utf8").trim();
+  const tsModule = `// Auto-synced from prompts/qryptex-assistant.md (used as default across Node.js & Cloudflare Workers)\n\nexport const DEFAULT_WEBSITE_ASSISTANT_INSTRUCTIONS = ${JSON.stringify(mdText)};\n`;
+  fs.mkdirSync(path.dirname(promptTsOut), { recursive: true });
+  fs.writeFileSync(promptTsOut, tsModule, "utf8");
+}
+
+console.log(`Indexed ${chunks.length} Qryptex website knowledge chunks -> ${path.relative(ROOT, SEED_JSON_OUT)}`);

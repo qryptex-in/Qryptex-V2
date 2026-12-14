@@ -1,5 +1,5 @@
 ---
-// Qryptex RAG Chatbot Widget connected to n8n via /api/chat
+// Qryptex AI Chatbot Widget connected to https://api.qryptex.in via /api/chat
 // Uses only <p>/<span> elements (no headings) to preserve every page's SEO heading hierarchy.
 const starterPrompts = [
   {
@@ -94,7 +94,7 @@ const starterPrompts = [
     id="qryptex-chat-panel"
     role="dialog"
     aria-modal="false"
-    aria-label="Qryptex AI RAG Assistant"
+    aria-label="Qryptex AI Assistant"
     aria-hidden="true"
     class="pointer-events-none fixed inset-x-4 bottom-24 z-[95] flex h-[min(610px,calc(100dvh-7.5rem))] origin-bottom-left translate-y-6 scale-95 flex-col overflow-hidden rounded-[30px] border border-[var(--color-border)] bg-[var(--color-surface)]/92 opacity-0 shadow-[0_24px_70px_-15px_rgba(15,23,42,0.22)] ring-1 ring-inset ring-white/25 backdrop-blur-2xl transition-[transform,opacity,width,height] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu md:inset-x-auto md:right-6 md:w-[420px] md:origin-bottom-right dark:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.75)] dark:ring-white/10"
   >
@@ -148,11 +148,11 @@ const starterPrompts = [
                 <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span>
                 <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
               </span>
-              <span>RAG</span>
+              <span>AI</span>
             </span>
           </div>
           <p class="text-[11px] font-medium text-[var(--color-text-muted)]">
-            Security &amp; Engineering Intelligence
+            Security &amp; Engineering Assistant
           </p>
         </div>
       </div>
@@ -281,7 +281,10 @@ const starterPrompts = [
             How can Qryptex assist you?
           </p>
           <p class="mx-auto mt-1.5 max-w-[300px] text-xs leading-relaxed text-[var(--color-text-muted)]">
-            Ask anything about our cybersecurity, post-quantum readiness, private RAG AI, or engineering process.
+            Ask about our cybersecurity, post-quantum readiness, AI solutions, or engineering process.
+          </p>
+          <p class="mx-auto mt-1.5 max-w-[300px] text-[10.5px] leading-snug text-[var(--color-text-muted)]">
+            AI assistant — please avoid submitting sensitive or confidential data.
           </p>
         </div>
 
@@ -377,7 +380,7 @@ const starterPrompts = [
               d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
             />
           </svg>
-          <span>Private session</span>
+          <span>AI assistant · Avoid sensitive info</span>
           <span id="qryptex-chat-charcount" class="hidden text-[10px] font-semibold text-[var(--color-accent)]"></span>
         </span>
         <a
@@ -466,6 +469,7 @@ const starterPrompts = [
     timestamp?: string;
     sources?: ChatSource[];
     isError?: boolean;
+    isOccupied?: boolean;
     retryMessage?: string;
   }
 
@@ -527,7 +531,7 @@ const starterPrompts = [
    * strictly via DOM nodes (zero innerHTML on untrusted content).
    */
   function appendFormattedInline(parent: HTMLElement, text: string): void {
-    const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|https?:\/\/[^\s)]+)/g;
+    const tokenRegex = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|`[^`]+`|https?:\/\/[^\s)]+)/g;
     let lastIndex = 0;
     let match: RegExpExecArray | null;
 
@@ -537,7 +541,17 @@ const starterPrompts = [
       }
 
       const token = match[0];
-      if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
+      const mdLink = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(token);
+      if (mdLink) {
+        const link = document.createElement("a");
+        link.href = mdLink[2];
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className =
+          "underline decoration-[var(--color-accent)]/70 underline-offset-2 transition-colors hover:text-[var(--color-accent)] break-words";
+        link.textContent = mdLink[1];
+        parent.appendChild(link);
+      } else if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
         const strong = document.createElement("strong");
         strong.className = "font-bold text-[var(--color-text)]";
         strong.textContent = token.slice(2, -2);
@@ -832,9 +846,11 @@ const starterPrompts = [
       contentCol.appendChild(metaRow);
 
       const bubble = document.createElement("div");
-      bubble.className = msg.isError
-        ? "rounded-[20px] rounded-tl-[6px] border border-red-500/30 bg-red-500/10 px-4 py-3 text-[13.5px] leading-relaxed text-[var(--color-text)] break-words"
-        : "rounded-[20px] rounded-tl-[6px] border border-[var(--color-border)] bg-[var(--color-background)]/85 px-4 py-3 text-[13.5px] leading-relaxed text-[var(--color-text)] shadow-sm break-words";
+      bubble.className = msg.isOccupied
+        ? "rounded-[20px] rounded-tl-[6px] border border-[var(--color-accent)]/45 bg-[var(--color-accent)]/10 px-4 py-3 text-[13.5px] leading-relaxed text-[var(--color-text)] break-words"
+        : msg.isError
+          ? "rounded-[20px] rounded-tl-[6px] border border-red-500/30 bg-red-500/10 px-4 py-3 text-[13.5px] leading-relaxed text-[var(--color-text)] break-words"
+          : "rounded-[20px] rounded-tl-[6px] border border-[var(--color-border)] bg-[var(--color-background)]/85 px-4 py-3 text-[13.5px] leading-relaxed text-[var(--color-text)] shadow-sm break-words";
 
       renderFormattedBody(bubble, msg.content);
       contentCol.appendChild(bubble);
@@ -917,7 +933,7 @@ const starterPrompts = [
       const bubble = document.createElement("div");
       bubble.className =
         "flex items-center gap-2.5 rounded-[20px] rounded-tl-[6px] border border-[var(--color-border)] bg-[var(--color-background)]/85 px-4 py-3 shadow-sm";
-      bubble.setAttribute("aria-label", "Assistant is searching knowledge base");
+      bubble.setAttribute("aria-label", "Assistant is preparing a response");
 
       const dotsWrap = document.createElement("span");
       dotsWrap.className = "flex items-center gap-1";
@@ -929,7 +945,7 @@ const starterPrompts = [
 
       const label = document.createElement("span");
       label.className = "text-xs font-medium text-[var(--color-text-muted)]";
-      label.textContent = "Retrieving context...";
+      label.textContent = "Thinking...";
 
       bubble.appendChild(dotsWrap);
       bubble.appendChild(label);
@@ -992,9 +1008,11 @@ const starterPrompts = [
         const data = await response.json().catch(() => null);
 
         if (!response.ok || !data?.success) {
-          throw new Error(
+          const err = new Error(
             data?.message || "Unable to get a response right now. Please try again."
-          );
+          ) as Error & { code?: string };
+          err.code = typeof data?.code === "string" ? data.code : undefined;
+          throw err;
         }
 
         messages.push({
@@ -1005,9 +1023,10 @@ const starterPrompts = [
         });
         saveMessages(messages);
       } catch (error) {
+        const errObj = error as Error & { code?: string };
         const message =
-          error instanceof Error
-            ? error.message
+          errObj instanceof Error
+            ? errObj.message
             : "Something went wrong while contacting the assistant.";
 
         messages.push({
@@ -1015,6 +1034,7 @@ const starterPrompts = [
           content: message,
           timestamp: formatTime(),
           isError: true,
+          isOccupied: errObj?.code === "AGENT_OCCUPIED" || errObj?.code === "ASSISTANT_OFFLINE",
           retryMessage: text,
         });
       } finally {

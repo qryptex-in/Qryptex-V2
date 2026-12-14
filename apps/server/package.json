@@ -1,0 +1,16 @@
+{
+  "name": "@qryptex/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@qryptex/adapters-postgres": "workspace:*",
+    "@qryptex/core": "workspace:*",
+    "@qryptex/providers-gemini": "workspace:*",
+    "pg": "^8.13.1"
+  }
+}

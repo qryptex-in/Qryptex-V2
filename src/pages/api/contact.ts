@@ -1,192 +1,80 @@
 export const prerender = false;
 
-export const config = {
-  runtime: "edge",
-};
-
 import type { APIRoute } from "astro";
 import { Resend } from "resend";
+import { getServerEnv } from "../../lib/env";
+import { jsonResponse } from "../../lib/http";
 
-const resend = new Resend(
-  import.meta.env.RESEND_API_KEY
-);
+function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 export const POST: APIRoute = async ({ request }) => {
-
   try {
-
-    // METHOD HARDENING
     if (request.method !== "POST") {
-
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message: "Method not allowed"
-        }),
-        {
-          status: 405,
-          headers: {
-            "Content-Type": "application/json"
-          }
-        }
-      );
+      return jsonResponse({ success: false, message: "Method not allowed" }, 405);
     }
 
-    // PARSE BODY
-    const body = await request.json();
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body || typeof body !== "object") {
+      return jsonResponse({ success: false, message: "Invalid JSON payload" }, 400);
+    }
 
-    const {
-      name,
-      email,
-      details,
-      website
-    } = body;
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const email = typeof body.email === "string" ? body.email.trim() : "";
+    const details = typeof body.details === "string" ? body.details.trim() : "";
+    const website = typeof body.website === "string" ? body.website.trim() : "";
 
-    // HONEYPOT
+    // Honeypot
     if (website) {
+      return jsonResponse({ success: false, message: "Bot detected" }, 400);
+    }
 
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message: "Bot detected"
-        }),
-        {
-          status: 400,
-          headers: {
-            "Content-Type": "application/json"
-          }
-        }
+    if (!name || !email || !details) {
+      return jsonResponse({ success: false, message: "Missing required fields" }, 400);
+    }
+
+    const apiKey = (await getServerEnv("RESEND_API_KEY"))?.trim();
+    if (!apiKey) {
+      return jsonResponse(
+        { success: false, message: "Email service is not configured." },
+        503
       );
     }
 
-    // BASIC VALIDATION
-    if (
-      !name ||
-      !email ||
-      !details
-    ) {
+    const resend = new Resend(apiKey);
+    const { data, error } = await resend.emails.send({
+      from: "Qryptex <noreply@qryptex.in>",
+      to: ["contact@qryptex.in"],
+      replyTo: email,
+      subject: `New Inquiry from ${name}`,
+      html: `
+        <div style="font-family:Arial;padding:24px;">
+          <h2>New Contact Submission</h2>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+          <hr />
+          <div style="white-space:pre-wrap;">${escapeHtml(details)}</div>
+        </div>
+      `,
+    });
 
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message: "Missing required fields"
-        }),
-        {
-          status: 400,
-          headers: {
-            "Content-Type": "application/json"
-          }
-        }
-      );
-    }
-
-    // SEND EMAIL
-    const { data, error } =
-      await resend.emails.send({
-
-        from:
-          "Qryptex <noreply@qryptex.in>",
-
-        to: [
-          "contact@qryptex.in"
-        ],
-
-        replyTo: email,
-
-        subject:
-          `New Inquiry from ${name}`,
-
-        html: `
-          <div style="
-            font-family:Arial;
-            padding:24px;
-          ">
-
-            <h2>
-              New Contact Submission
-            </h2>
-
-            <p>
-              <strong>Name:</strong>
-              ${name}
-            </p>
-
-            <p>
-              <strong>Email:</strong>
-              ${email}
-            </p>
-
-            <hr />
-
-            <div style="
-              white-space:pre-wrap;
-            ">
-              ${details}
-            </div>
-
-          </div>
-        `
-      });
-
-    // RESEND FAILURE
     if (error) {
-
-      console.error(
-        "RESEND ERROR:",
-        error
-      );
-
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message:
-            error.message ||
-            "Email delivery failed"
-        }),
-        {
-          status: 500,
-          headers: {
-            "Content-Type": "application/json"
-          }
-        }
+      console.error("RESEND ERROR:", error.message);
+      return jsonResponse(
+        { success: false, message: error.message || "Email delivery failed" },
+        500
       );
     }
 
-    // SUCCESS
-    return new Response(
-      JSON.stringify({
-        success: true,
-        data
-      }),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json"
-        }
-      }
-    );
-
-  } catch (error: any) {
-
-    console.error(
-      "CONTACT API ERROR:",
-      error
-    );
-
-    return new Response(
-      JSON.stringify({
-        success: false,
-        message:
-          error?.message ||
-          "Internal Server Error"
-      }),
-      {
-        status: 500,
-        headers: {
-          "Content-Type": "application/json"
-        }
-      }
-    );
+    return jsonResponse({ success: true, data }, 200);
+  } catch (error) {
+    console.error("CONTACT API ERROR:", error instanceof Error ? error.message : "unknown");
+    return jsonResponse({ success: false, message: "Internal Server Error" }, 500);
   }
 };
-

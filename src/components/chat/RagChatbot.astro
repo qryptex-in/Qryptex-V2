@@ -18,28 +18,27 @@ const initialPrompts = getPromptsForPath(Astro.url.pathname);
       type="button"
       aria-expanded="false"
       aria-controls="qryptex-chat-panel"
-      aria-label="Open Qryptex Assistant"
-      class="qryptex-launcher group relative flex h-12 w-12 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] shadow-[0_8px_24px_-6px_rgba(15,23,42,0.18)] md:w-auto md:gap-2.5 md:pl-2 md:pr-4 dark:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.68)]"
+      aria-label="Open Qryptex AI Assistant"
+      class="qryptex-launcher group relative flex h-12 items-center justify-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] pl-1.5 pr-3.5 text-[var(--color-text)] shadow-[0_8px_24px_-6px_rgba(15,23,42,0.18)] md:gap-2.5 md:pl-2 md:pr-4 dark:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.68)]"
     >
-      {/* Qryptex Shield-Node Mark */}
-      <span class="qryptex-launcher-emblem relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
-        {/* Open Mark: Geometric Shield + Core Node */}
+      {/* Minimal Qryptex AI Bot Avatar */}
+      <span class="qryptex-launcher-emblem relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
+        {/* Open Mark: Minimal AI Bot */}
         <svg
           id="qryptex-chat-icon-open"
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
-          stroke-width="1.85"
+          stroke-width="1.8"
           stroke="currentColor"
           aria-hidden="true"
-          class="qryptex-icon-morph h-[18px] w-[18px] scale-100 opacity-100 rotate-0"
+          class="qryptex-icon-morph h-[19px] w-[19px] scale-100 opacity-100 rotate-0"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 3.25 4.75 6.2v5.3c0 4.66 3.08 8.64 7.25 9.75 4.17-1.11 7.25-5.09 7.25-9.75V6.2L12 3.25Z"
-          />
-          <circle cx="12" cy="11.5" r="2.2" fill="currentColor" stroke="none" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.25v2.5" />
+          <circle cx="12" cy="3.5" r="1.1" fill="currentColor" stroke="none" />
+          <rect x="4.5" y="7" width="15" height="12" rx="4.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="9.25" cy="13" r="1.25" fill="currentColor" stroke="none" />
+          <circle cx="14.75" cy="13" r="1.25" fill="currentColor" stroke="none" />
         </svg>
 
         {/* Close Mark */}
@@ -57,8 +56,8 @@ const initialPrompts = getPromptsForPath(Astro.url.pathname);
         </svg>
       </span>
 
-      <span class="hidden pr-0.5 text-[13.5px] font-semibold tracking-tight text-[var(--color-text)] md:inline">
-        Ask Qryptex
+      <span class="whitespace-nowrap pr-0.5 text-[13px] font-semibold tracking-tight text-[var(--color-text)] md:text-[13.5px]">
+        Ask Qryptex AI
       </span>
     </button>
   </div>
@@ -312,9 +311,9 @@ const initialPrompts = getPromptsForPath(Astro.url.pathname);
       id="qryptex-chat-form"
       class="shrink-0 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 pt-3 pb-3"
     >
-      <div class="qryptex-composer-box flex items-end gap-2 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-background)] p-1.5">
+      <div class="qryptex-composer-box flex w-full min-w-0 items-end gap-2 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-background)] p-1.5">
         <label for="qryptex-chat-input" class="sr-only">
-          Ask Qryptex Assistant a question
+          Ask Qryptex AI a question
         </label>
         <textarea
           id="qryptex-chat-input"
@@ -323,14 +322,14 @@ const initialPrompts = getPromptsForPath(Astro.url.pathname);
           maxlength="2000"
           autocomplete="off"
           placeholder="Ask about security, AI, or services…"
-          class="max-h-28 min-h-[36px] flex-1 resize-none border-0 bg-transparent px-2.5 py-1.5 text-[13.5px] leading-snug text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:outline-none"
+          class="min-w-0 max-h-28 min-h-[36px] flex-1 resize-none border-0 bg-transparent px-2.5 py-[8px] text-[13.5px] leading-[20px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]"
         ></textarea>
 
         <button
           id="qryptex-chat-send"
           type="submit"
           aria-label="Send message"
-          class="qryptex-send-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] disabled:cursor-not-allowed disabled:opacity-35"
+          class="qryptex-send-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] disabled:cursor-not-allowed disabled:opacity-35"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -371,6 +370,8 @@ const initialPrompts = getPromptsForPath(Astro.url.pathname);
     --q-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --q-cta-bg: #0f172a;
     --q-cta-text: #f8fafc;
+    --q-launcher-bg: #0f172a;
+    --q-launcher-icon: #d4a017;
     --q-user-bg: #0f172a;
     --q-user-text: #f8fafc;
     --q-user-border: transparent;
@@ -384,6 +385,8 @@ const initialPrompts = getPromptsForPath(Astro.url.pathname);
   :global(html.dark) .qryptex-chat-root {
     --q-cta-bg: #d4a017;
     --q-cta-text: #0b1120;
+    --q-launcher-bg: #d4a017;
+    --q-launcher-icon: #0b1120;
     --q-user-bg: #1e293b;
     --q-user-text: #f8fafc;
     --q-user-border: rgba(212, 160, 23, 0.32);
@@ -394,7 +397,11 @@ const initialPrompts = getPromptsForPath(Astro.url.pathname);
     --q-error-border: rgba(248, 113, 113, 0.34);
   }
 
-  .qryptex-launcher-emblem,
+  .qryptex-launcher-emblem {
+    background-color: var(--q-launcher-bg);
+    color: var(--q-launcher-icon);
+  }
+
   .qryptex-send-btn {
     background-color: var(--q-cta-bg);
     color: var(--q-cta-text);
@@ -420,9 +427,14 @@ const initialPrompts = getPromptsForPath(Astro.url.pathname);
     border: 1px solid var(--q-error-border);
   }
 
-  #qryptex-chat-input {
+  #qryptex-chat-input,
+  #qryptex-chat-input:focus,
+  #qryptex-chat-input:focus-visible {
     background-color: transparent;
     border: 0;
+    outline: none;
+    box-shadow: none;
+    box-sizing: border-box;
   }
 
   /* Launcher: tactile press & explicit transitions (no transition: all) */
@@ -1061,7 +1073,7 @@ const initialPrompts = getPromptsForPath(Astro.url.pathname);
       toggleBtn.setAttribute("aria-expanded", String(nextOpen));
       toggleBtn.setAttribute(
         "aria-label",
-        nextOpen ? "Close Qryptex Assistant" : "Open Qryptex Assistant"
+        nextOpen ? "Close Qryptex AI Assistant" : "Open Qryptex AI Assistant"
       );
       panel.setAttribute("aria-hidden", String(!nextOpen));
 

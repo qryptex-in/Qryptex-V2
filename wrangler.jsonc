@@ -18,6 +18,14 @@
       "id": "6a6f9ae2e060483d96a0e844e38faed0"
     }
   ],
+  "previews": {
+    "kv_namespaces": [
+      {
+        "binding": "SESSION",
+        "id": "6a6f9ae2e060483d96a0e844e38faed0"
+      }
+    ]
+  }
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",

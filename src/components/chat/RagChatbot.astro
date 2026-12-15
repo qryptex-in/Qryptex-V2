@@ -1,0 +1,1115 @@
+---
+// Qryptex AI Chatbot Widget connected to https://api.qryptex.in via /api/chat
+// Uses only <p>/<span> elements (no headings) to preserve every page's SEO heading hierarchy.
+const starterPrompts = [
+  {
+    tag: "Cybersecurity",
+    prompt: "What cybersecurity services does Qryptex offer?",
+  },
+  {
+    tag: "Enterprise RAG",
+    prompt: "How do you build private Enterprise RAG systems?",
+  },
+  {
+    tag: "Post-Quantum",
+    prompt: "Explain Post-Quantum Cryptography readiness",
+  },
+  {
+    tag: "Discovery",
+    prompt: "How can I start a project with Qryptex?",
+  },
+];
+---
+
+<div
+  id="qryptex-chatbot-root"
+  transition:persist="qryptex-rag-chatbot"
+  class="qryptex-chat-root"
+>
+  {/* Floating Launcher — bottom-left on mobile (avoids MobileHomeButton at bottom-right), bottom-right on md+ */}
+  <div class="fixed bottom-6 left-6 z-[95] md:left-auto md:right-6">
+    <button
+      id="qryptex-chat-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="qryptex-chat-panel"
+      aria-label="Open Qryptex AI Assistant"
+      class="group relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-surface)]/85 text-[var(--color-text)] shadow-[0_10px_30px_-8px_rgba(15,23,42,0.2)] ring-1 ring-inset ring-white/25 backdrop-blur-2xl transition-all duration-[500ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.03] hover:border-[var(--color-accent)]/60 hover:bg-[var(--color-surface)] hover:shadow-[0_16px_38px_-8px_var(--color-accent-glow)] active:scale-95 md:w-auto md:gap-3 md:pl-2 md:pr-4 dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.65)] dark:ring-white/10"
+    >
+      {/* Sweeping Shine */}
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-[var(--color-text)]/10 to-transparent transition-transform duration-[1000ms] ease-out group-hover:translate-x-full"
+      ></span>
+
+      {/* Sculpted Gradient Emblem */}
+      <span class="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-hover)] text-white shadow-md shadow-[var(--color-accent-glow)] transition-transform duration-500 group-hover:rotate-3">
+        {/* Sparkles / AI Icon (Closed state) */}
+        <svg
+          id="qryptex-chat-icon-open"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.85"
+          stroke="currentColor"
+          aria-hidden="true"
+          class="absolute h-5 w-5 scale-100 opacity-100 rotate-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09l2.846.813-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z"
+          />
+        </svg>
+
+        {/* Close Icon (Open state) */}
+        <svg
+          id="qryptex-chat-icon-close"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="2.2"
+          stroke="currentColor"
+          aria-hidden="true"
+          class="absolute h-5 w-5 scale-50 opacity-0 -rotate-90 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </span>
+
+      {/* Desktop Label */}
+      <span class="relative z-10 hidden items-center gap-2 pr-0.5 md:inline-flex">
+        <span class="text-sm font-bold tracking-tight text-[var(--color-text)]">
+          Ask Qryptex
+        </span>
+        <span class="rounded-full border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/12 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--color-accent)]">
+          AI
+        </span>
+      </span>
+    </button>
+  </div>
+
+  {/* Floating Chat Panel */}
+  <div
+    id="qryptex-chat-panel"
+    role="dialog"
+    aria-modal="false"
+    aria-label="Qryptex AI Assistant"
+    aria-hidden="true"
+    class="pointer-events-none fixed inset-x-4 bottom-24 z-[95] flex h-[min(610px,calc(100dvh-7.5rem))] origin-bottom-left translate-y-6 scale-95 flex-col overflow-hidden rounded-[30px] border border-[var(--color-border)] bg-[var(--color-surface)]/92 opacity-0 shadow-[0_24px_70px_-15px_rgba(15,23,42,0.22)] ring-1 ring-inset ring-white/25 backdrop-blur-2xl transition-[transform,opacity,width,height] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu md:inset-x-auto md:right-6 md:w-[420px] md:origin-bottom-right dark:shadow-[0_24px_80px_-15px_rgba(0,0,0,0.75)] dark:ring-white/10"
+  >
+    {/* Top Specular Gold Hairline */}
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-8 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)]/65 to-transparent"
+    ></div>
+
+    {/* Ambient Radial Glow */}
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -right-16 -top-16 z-0 h-56 w-56 rounded-full bg-[var(--color-accent-glow)] blur-3xl opacity-70"
+    ></div>
+
+    {/* Header */}
+    <div class="relative z-10 flex shrink-0 items-center justify-between border-b border-[var(--color-border)]/80 bg-[var(--color-background)]/65 px-5 py-3.5 backdrop-blur-xl">
+      <div class="flex items-center gap-3">
+        {/* Shield Emblem with Orbital Ring */}
+        <div class="relative flex h-10 w-10 shrink-0 items-center justify-center">
+          <span
+            aria-hidden="true"
+            class="absolute inset-0 rounded-full border border-dashed border-[var(--color-accent)]/40"
+          ></span>
+          <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent)]/5 text-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/30 shadow-sm">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.8"
+              stroke="currentColor"
+              aria-hidden="true"
+              class="h-4 w-4"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <p class="text-sm font-extrabold tracking-tight text-[var(--color-text)]">
+              Qryptex AI
+            </p>
+            <span class="inline-flex items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)]/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+              <span class="relative flex h-1.5 w-1.5" aria-hidden="true">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span>
+                <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              </span>
+              <span>AI</span>
+            </span>
+          </div>
+          <p class="text-[11px] font-medium text-[var(--color-text-muted)]">
+            Security &amp; Engineering Assistant
+          </p>
+        </div>
+      </div>
+
+      {/* Header Action Controls */}
+      <div class="flex items-center gap-1">
+        <button
+          id="qryptex-chat-expand"
+          type="button"
+          title="Expand chat"
+          aria-label="Expand chat window"
+          aria-pressed="false"
+          class="hidden h-8 w-8 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-all duration-200 hover:bg-[var(--color-surface)] hover:text-[var(--color-text)] active:scale-90 md:flex"
+        >
+          <svg
+            id="qryptex-chat-icon-expand"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.8"
+            stroke="currentColor"
+            aria-hidden="true"
+            class="h-4 w-4"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"
+            />
+          </svg>
+          <svg
+            id="qryptex-chat-icon-compress"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.8"
+            stroke="currentColor"
+            aria-hidden="true"
+            class="hidden h-4 w-4"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 9V4.5M9 9H4.5M9 9 3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25"
+            />
+          </svg>
+        </button>
+
+        <button
+          id="qryptex-chat-clear"
+          type="button"
+          title="New conversation"
+          aria-label="Start new conversation"
+          class="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-all duration-200 hover:bg-[var(--color-surface)] hover:text-[var(--color-accent)] active:scale-90"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.8"
+            stroke="currentColor"
+            aria-hidden="true"
+            class="h-4 w-4"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"
+            />
+          </svg>
+        </button>
+
+        <button
+          id="qryptex-chat-close"
+          type="button"
+          title="Close chat"
+          aria-label="Close chat"
+          class="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-all duration-200 hover:bg-[var(--color-surface)] hover:text-[var(--color-text)] active:scale-90"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            aria-hidden="true"
+            class="h-4 w-4"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    {/* Messages Feed */}
+    <div
+      id="qryptex-chat-messages"
+      aria-live="polite"
+      class="qryptex-chat-scroll relative z-10 flex-1 space-y-4 overflow-y-auto px-4 py-5"
+    >
+      {/* Welcome / Empty State */}
+      <div id="qryptex-chat-welcome" class="flex min-h-full flex-col justify-between gap-5">
+        <div class="pt-2 text-center">
+          <div class="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--color-accent)]/30 bg-gradient-to-br from-[var(--color-accent)]/15 to-transparent text-[var(--color-accent)] shadow-sm">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.6"
+              stroke="currentColor"
+              aria-hidden="true"
+              class="h-6 w-6"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09l2.846.813-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"
+              />
+            </svg>
+          </div>
+
+          <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--color-accent)]">
+            Security-First Intelligence
+          </p>
+          <p class="mt-1.5 text-lg font-extrabold tracking-tight text-[var(--color-text)]">
+            How can Qryptex assist you?
+          </p>
+          <p class="mx-auto mt-1.5 max-w-[300px] text-xs leading-relaxed text-[var(--color-text-muted)]">
+            Ask about our cybersecurity, post-quantum readiness, AI solutions, or engineering process.
+          </p>
+          <p class="mx-auto mt-1.5 max-w-[300px] text-[10.5px] leading-snug text-[var(--color-text-muted)]">
+            AI assistant — please avoid submitting sensitive or confidential data.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <p class="px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
+            Quick Topics
+          </p>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {starterPrompts.map((item) => (
+              <button
+                type="button"
+                data-chat-prompt={item.prompt}
+                class="qryptex-chat-starter group flex flex-col justify-between gap-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)]/70 p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-accent)]/55 hover:bg-[var(--color-surface)] hover:shadow-md hover:shadow-[var(--color-accent-glow)]"
+              >
+                <span class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--color-accent)]">
+                    {item.tag}
+                  </span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                    class="h-3 w-3 text-[var(--color-text-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--color-accent)]"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                  </svg>
+                </span>
+                <span class="text-xs font-semibold leading-snug text-[var(--color-text)]">
+                  {item.prompt}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Composer Dock */}
+    <form
+      id="qryptex-chat-form"
+      class="relative z-10 shrink-0 border-t border-[var(--color-border)]/75 bg-[var(--color-background)]/75 px-3.5 pt-3 pb-3 backdrop-blur-xl"
+    >
+      <div class="flex items-end gap-2 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-sm transition-all duration-200 focus-within:border-[var(--color-accent)] focus-within:shadow-[0_0_0_3px_var(--color-accent-glow)]">
+        <label for="qryptex-chat-input" class="sr-only">
+          Ask Qryptex AI a question
+        </label>
+        <textarea
+          id="qryptex-chat-input"
+          name="message"
+          rows="1"
+          maxlength="2000"
+          placeholder="Ask about cybersecurity, RAG AI, services..."
+          class="max-h-28 min-h-[38px] flex-1 resize-none border-0 bg-transparent px-3 py-2 text-[13.5px] leading-snug text-[var(--color-text)] outline-none placeholder:text-[var(--color-text-muted)] focus:outline-none"
+        ></textarea>
+
+        <button
+          id="qryptex-chat-send"
+          type="submit"
+          aria-label="Send message"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-hover)] text-white shadow-sm shadow-[var(--color-accent-glow)] transition-all duration-200 hover:scale-105 hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2.2"
+            stroke="currentColor"
+            aria-hidden="true"
+            class="h-4 w-4"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-2 flex items-center justify-between px-1.5 text-[11px] text-[var(--color-text-muted)]">
+        <span class="flex items-center gap-1.5">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            aria-hidden="true"
+            class="h-3 w-3 text-[var(--color-accent)]"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
+            />
+          </svg>
+          <span>AI assistant · Avoid sensitive info</span>
+          <span id="qryptex-chat-charcount" class="hidden text-[10px] font-semibold text-[var(--color-accent)]"></span>
+        </span>
+        <a
+          id="qryptex-chat-contact-link"
+          href="/contact"
+          class="font-semibold text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
+        >
+          Talk to an engineer &rarr;
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  #qryptex-chat-input {
+    background-color: transparent;
+    border: 0;
+  }
+
+  .qryptex-chat-scroll::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .qryptex-chat-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .qryptex-chat-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 999px;
+  }
+
+  .qryptex-chat-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-accent);
+  }
+
+  @keyframes qryptex-dot-bounce {
+    0%, 80%, 100% {
+      transform: translateY(0);
+      opacity: 0.35;
+    }
+    40% {
+      transform: translateY(-4px);
+      opacity: 1;
+    }
+  }
+
+  @keyframes qryptex-msg-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  :global(.qryptex-typing-dot) {
+    animation: qryptex-dot-bounce 1.2s infinite ease-in-out;
+  }
+
+  :global(.qryptex-typing-dot:nth-child(2)) {
+    animation-delay: 0.15s;
+  }
+
+  :global(.qryptex-typing-dot:nth-child(3)) {
+    animation-delay: 0.3s;
+  }
+
+  :global(.qryptex-msg-enter) {
+    animation: qryptex-msg-in 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+</style>
+
+<script>
+  interface ChatSource {
+    title: string;
+    url?: string;
+  }
+
+  interface ChatMessage {
+    role: "user" | "assistant";
+    content: string;
+    timestamp?: string;
+    sources?: ChatSource[];
+    isError?: boolean;
+    isOccupied?: boolean;
+    retryMessage?: string;
+  }
+
+  const STORAGE_MESSAGES_KEY = "qryptex_rag_messages_v1";
+  const STORAGE_SESSION_KEY = "qryptex_rag_session_v1";
+  const MAX_STORED_MESSAGES = 40;
+
+  function formatTime(): string {
+    try {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    } catch {
+      return "";
+    }
+  }
+
+  function createSessionId(): string {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return `qryptex-${crypto.randomUUID()}`;
+    }
+    return `qryptex-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+
+  function getOrCreateSessionId(): string {
+    try {
+      const existing = sessionStorage.getItem(STORAGE_SESSION_KEY);
+      if (existing) return existing;
+      const fresh = createSessionId();
+      sessionStorage.setItem(STORAGE_SESSION_KEY, fresh);
+      return fresh;
+    } catch {
+      return createSessionId();
+    }
+  }
+
+  function loadMessages(): ChatMessage[] {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_MESSAGES_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveMessages(messages: ChatMessage[]): void {
+    try {
+      const trimmed = messages
+        .filter((m) => !m.isError)
+        .slice(-MAX_STORED_MESSAGES);
+      sessionStorage.setItem(STORAGE_MESSAGES_KEY, JSON.stringify(trimmed));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  /**
+   * Renders plain text / lightweight markdown (**bold**, `code`, URLs, lists, code fences)
+   * strictly via DOM nodes (zero innerHTML on untrusted content).
+   */
+  function appendFormattedInline(parent: HTMLElement, text: string): void {
+    const tokenRegex = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|`[^`]+`|https?:\/\/[^\s)]+)/g;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+
+    while ((match = tokenRegex.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+      }
+
+      const token = match[0];
+      const mdLink = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(token);
+      if (mdLink) {
+        const link = document.createElement("a");
+        link.href = mdLink[2];
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className =
+          "underline decoration-[var(--color-accent)]/70 underline-offset-2 transition-colors hover:text-[var(--color-accent)] break-words";
+        link.textContent = mdLink[1];
+        parent.appendChild(link);
+      } else if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
+        const strong = document.createElement("strong");
+        strong.className = "font-bold text-[var(--color-text)]";
+        strong.textContent = token.slice(2, -2);
+        parent.appendChild(strong);
+      } else if (token.startsWith("`") && token.endsWith("`") && token.length > 2) {
+        const code = document.createElement("code");
+        code.className =
+          "rounded-md bg-[var(--color-surface)] px-1.5 py-0.5 font-mono text-[12px] border border-[var(--color-border)] text-[var(--color-accent)]";
+        code.textContent = token.slice(1, -1);
+        parent.appendChild(code);
+      } else if (/^https?:\/\//i.test(token)) {
+        const link = document.createElement("a");
+        link.href = token;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className =
+          "underline decoration-[var(--color-accent)]/70 underline-offset-2 transition-colors hover:text-[var(--color-accent)] break-all";
+        link.textContent = token;
+        parent.appendChild(link);
+      } else {
+        parent.appendChild(document.createTextNode(token));
+      }
+
+      lastIndex = tokenRegex.lastIndex;
+    }
+
+    if (lastIndex < text.length) {
+      parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+    }
+  }
+
+  function renderFormattedBody(container: HTMLElement, text: string): void {
+    const segments = text.split(/(```[\s\S]*?```)/g);
+    let hasRenderedBlock = false;
+
+    for (const segment of segments) {
+      if (!segment) continue;
+
+      if (segment.startsWith("```") && segment.endsWith("```") && segment.length >= 6) {
+        const inner = segment.slice(3, -3).replace(/^[a-zA-Z0-9_-]+\r?\n/, "").trim();
+        const pre = document.createElement("pre");
+        pre.className = `${hasRenderedBlock ? "mt-2.5 " : ""}overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 font-mono text-xs leading-relaxed text-[var(--color-text)]`;
+        const code = document.createElement("code");
+        code.textContent = inner;
+        pre.appendChild(code);
+        container.appendChild(pre);
+        hasRenderedBlock = true;
+        continue;
+      }
+
+      const blocks = segment.trim().split(/\n{2,}/);
+      for (const block of blocks) {
+        if (!block.trim()) continue;
+        const lines = block.split(/\r?\n/);
+
+        const isBulletBlock = lines.every((line) => /^\s*[-*•]\s+/.test(line));
+        if (isBulletBlock) {
+          const ul = document.createElement("ul");
+          ul.className = `list-disc pl-4 space-y-1.5 ${hasRenderedBlock ? "mt-2" : ""}`;
+          for (const line of lines) {
+            const li = document.createElement("li");
+            appendFormattedInline(li, line.replace(/^\s*[-*•]\s+/, ""));
+            ul.appendChild(li);
+          }
+          container.appendChild(ul);
+          hasRenderedBlock = true;
+          continue;
+        }
+
+        const isOrderedBlock = lines.every((line) => /^\s*\d+\.\s+/.test(line));
+        if (isOrderedBlock) {
+          const ol = document.createElement("ol");
+          ol.className = `list-decimal pl-4 space-y-1.5 ${hasRenderedBlock ? "mt-2" : ""}`;
+          for (const line of lines) {
+            const li = document.createElement("li");
+            appendFormattedInline(li, line.replace(/^\s*\d+\.\s+/, ""));
+            ol.appendChild(li);
+          }
+          container.appendChild(ol);
+          hasRenderedBlock = true;
+          continue;
+        }
+
+        if (lines.length === 1 && /^#{1,4}\s+/.test(lines[0])) {
+          const headingText = lines[0].replace(/^#{1,4}\s+/, "");
+          const p = document.createElement("p");
+          p.className = `${hasRenderedBlock ? "mt-2.5 " : ""}font-bold text-[var(--color-text)]`;
+          appendFormattedInline(p, headingText);
+          container.appendChild(p);
+          hasRenderedBlock = true;
+          continue;
+        }
+
+        const p = document.createElement("p");
+        if (hasRenderedBlock) p.className = "mt-2";
+        lines.forEach((line, lineIdx) => {
+          if (lineIdx > 0) p.appendChild(document.createElement("br"));
+          appendFormattedInline(p, line);
+        });
+        container.appendChild(p);
+        hasRenderedBlock = true;
+      }
+    }
+  }
+
+  function initQryptexChatbot(): void {
+    const root = document.getElementById("qryptex-chatbot-root");
+    if (!root || root.dataset.chatInit === "true") return;
+    root.dataset.chatInit = "true";
+
+    const toggleBtn = document.getElementById("qryptex-chat-toggle") as HTMLButtonElement | null;
+    const closeBtn = document.getElementById("qryptex-chat-close") as HTMLButtonElement | null;
+    const clearBtn = document.getElementById("qryptex-chat-clear") as HTMLButtonElement | null;
+    const expandBtn = document.getElementById("qryptex-chat-expand") as HTMLButtonElement | null;
+    const iconExpand = document.getElementById("qryptex-chat-icon-expand");
+    const iconCompress = document.getElementById("qryptex-chat-icon-compress");
+    const panel = document.getElementById("qryptex-chat-panel") as HTMLDivElement | null;
+    const messagesEl = document.getElementById("qryptex-chat-messages") as HTMLDivElement | null;
+    const welcomeEl = document.getElementById("qryptex-chat-welcome") as HTMLDivElement | null;
+    const form = document.getElementById("qryptex-chat-form") as HTMLFormElement | null;
+    const input = document.getElementById("qryptex-chat-input") as HTMLTextAreaElement | null;
+    const sendBtn = document.getElementById("qryptex-chat-send") as HTMLButtonElement | null;
+    const charCountEl = document.getElementById("qryptex-chat-charcount");
+    const iconOpen = document.getElementById("qryptex-chat-icon-open");
+    const iconClose = document.getElementById("qryptex-chat-icon-close");
+
+    if (!toggleBtn || !closeBtn || !clearBtn || !panel || !messagesEl || !welcomeEl || !form || !input || !sendBtn) {
+      return;
+    }
+
+    let isOpen = false;
+    let isExpanded = false;
+    let isSending = false;
+    let sessionId = getOrCreateSessionId();
+    let messages: ChatMessage[] = loadMessages();
+
+    const scrollToBottom = () => {
+      requestAnimationFrame(() => {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      });
+    };
+
+    const autoResizeInput = () => {
+      input.style.height = "auto";
+      input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
+    };
+
+    const syncSendButton = () => {
+      const len = input.value.length;
+      sendBtn.disabled = isSending || input.value.trim().length === 0;
+      if (charCountEl) {
+        if (len > 1500) {
+          charCountEl.textContent = `${len}/2000`;
+          charCountEl.classList.remove("hidden");
+        } else {
+          charCountEl.classList.add("hidden");
+        }
+      }
+    };
+
+    const setExpanded = (nextExpanded: boolean) => {
+      isExpanded = nextExpanded;
+      expandBtn?.setAttribute("aria-pressed", String(nextExpanded));
+      expandBtn?.setAttribute(
+        "aria-label",
+        nextExpanded ? "Compact chat window" : "Expand chat window"
+      );
+      expandBtn?.setAttribute("title", nextExpanded ? "Compact chat" : "Expand chat");
+
+      if (nextExpanded) {
+        panel.classList.remove("md:w-[420px]", "h-[min(610px,calc(100dvh-7.5rem))]");
+        panel.classList.add("md:w-[540px]", "h-[min(740px,calc(100dvh-7.5rem))]");
+        iconExpand?.classList.add("hidden");
+        iconCompress?.classList.remove("hidden");
+      } else {
+        panel.classList.add("md:w-[420px]", "h-[min(610px,calc(100dvh-7.5rem))]");
+        panel.classList.remove("md:w-[540px]", "h-[min(740px,calc(100dvh-7.5rem))]");
+        iconExpand?.classList.remove("hidden");
+        iconCompress?.classList.add("hidden");
+      }
+      scrollToBottom();
+    };
+
+    const setOpen = (nextOpen: boolean) => {
+      isOpen = nextOpen;
+      toggleBtn.setAttribute("aria-expanded", String(nextOpen));
+      toggleBtn.setAttribute(
+        "aria-label",
+        nextOpen ? "Close Qryptex AI Assistant" : "Open Qryptex AI Assistant"
+      );
+      panel.setAttribute("aria-hidden", String(!nextOpen));
+
+      if (nextOpen) {
+        panel.classList.remove("pointer-events-none", "translate-y-6", "scale-95", "opacity-0");
+        panel.classList.add("pointer-events-auto", "translate-y-0", "scale-100", "opacity-100");
+
+        iconOpen?.classList.replace("scale-100", "scale-50");
+        iconOpen?.classList.replace("opacity-100", "opacity-0");
+        iconOpen?.classList.replace("rotate-0", "rotate-90");
+
+        iconClose?.classList.replace("scale-50", "scale-100");
+        iconClose?.classList.replace("opacity-0", "opacity-100");
+        iconClose?.classList.replace("-rotate-90", "rotate-0");
+
+        scrollToBottom();
+        setTimeout(() => input.focus(), 180);
+      } else {
+        panel.classList.add("pointer-events-none", "translate-y-6", "scale-95", "opacity-0");
+        panel.classList.remove("pointer-events-auto", "translate-y-0", "scale-100", "opacity-100");
+
+        iconOpen?.classList.replace("scale-50", "scale-100");
+        iconOpen?.classList.replace("opacity-0", "opacity-100");
+        iconOpen?.classList.replace("rotate-90", "rotate-0");
+
+        iconClose?.classList.replace("scale-100", "scale-50");
+        iconClose?.classList.replace("opacity-100", "opacity-0");
+        iconClose?.classList.replace("rotate-0", "-rotate-90");
+      }
+    };
+
+    const createCopyButton = (contentToCopy: string): HTMLButtonElement => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.ariaLabel = "Copy response";
+      btn.title = "Copy response";
+      btn.className =
+        "inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-text-muted)] opacity-0 transition-all duration-150 hover:bg-[var(--color-surface)] hover:text-[var(--color-accent)] group-hover/msg:opacity-100 focus:opacity-100";
+      btn.textContent = "Copy";
+
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(contentToCopy);
+          btn.textContent = "Copied";
+          btn.classList.add("text-[var(--color-accent)]", "opacity-100");
+          setTimeout(() => {
+            btn.textContent = "Copy";
+            btn.classList.remove("text-[var(--color-accent)]", "opacity-100");
+          }, 1600);
+        } catch {
+          // Clipboard permission unavailable
+        }
+      });
+
+      return btn;
+    };
+
+    const createMessageNode = (msg: ChatMessage, animate: boolean): HTMLElement => {
+      const wrapper = document.createElement("div");
+      wrapper.dataset.chatBubble = "true";
+      const animClass = animate ? " qryptex-msg-enter" : "";
+
+      if (msg.role === "user") {
+        wrapper.className = `group/msg flex flex-col items-end gap-1${animClass}`;
+        const bubble = document.createElement("div");
+        bubble.className =
+          "max-w-[84%] rounded-[20px] rounded-br-[6px] bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-hover)] px-4 py-2.5 text-[13.5px] leading-relaxed text-white shadow-md shadow-[var(--color-accent-glow)] whitespace-pre-wrap break-words";
+        bubble.textContent = msg.content;
+        wrapper.appendChild(bubble);
+
+        if (msg.timestamp) {
+          const ts = document.createElement("span");
+          ts.className =
+            "px-1 text-[10px] font-medium text-[var(--color-text-muted)] opacity-0 transition-opacity duration-150 group-hover/msg:opacity-100";
+          ts.textContent = msg.timestamp;
+          wrapper.appendChild(ts);
+        }
+        return wrapper;
+      }
+
+      wrapper.className = `group/msg flex items-start gap-2.5${animClass}`;
+
+      const avatar = document.createElement("div");
+      avatar.className =
+        "mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-[var(--color-accent)]/30 bg-gradient-to-br from-[var(--color-accent)]/15 to-transparent text-[10px] font-extrabold text-[var(--color-accent)] shadow-sm";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = "Q";
+
+      const contentCol = document.createElement("div");
+      contentCol.className = "min-w-0 max-w-[85%] space-y-1.5";
+
+      const metaRow = document.createElement("div");
+      metaRow.className = "flex items-center justify-between gap-2 px-1";
+
+      const metaLeft = document.createElement("span");
+      metaLeft.className = "flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]";
+      metaLeft.textContent = msg.timestamp ? `Qryptex AI · ${msg.timestamp}` : "Qryptex AI";
+      metaRow.appendChild(metaLeft);
+
+      if (!msg.isError && msg.content) {
+        metaRow.appendChild(createCopyButton(msg.content));
+      }
+      contentCol.appendChild(metaRow);
+
+      const bubble = document.createElement("div");
+      bubble.className = msg.isOccupied
+        ? "rounded-[20px] rounded-tl-[6px] border border-[var(--color-accent)]/45 bg-[var(--color-accent)]/10 px-4 py-3 text-[13.5px] leading-relaxed text-[var(--color-text)] break-words"
+        : msg.isError
+          ? "rounded-[20px] rounded-tl-[6px] border border-red-500/30 bg-red-500/10 px-4 py-3 text-[13.5px] leading-relaxed text-[var(--color-text)] break-words"
+          : "rounded-[20px] rounded-tl-[6px] border border-[var(--color-border)] bg-[var(--color-background)]/85 px-4 py-3 text-[13.5px] leading-relaxed text-[var(--color-text)] shadow-sm break-words";
+
+      renderFormattedBody(bubble, msg.content);
+      contentCol.appendChild(bubble);
+
+      if (msg.isError && msg.retryMessage) {
+        const actions = document.createElement("div");
+        actions.className = "flex items-center gap-3 px-1 pt-0.5";
+
+        const retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className =
+          "text-xs font-bold text-[var(--color-accent)] hover:underline";
+        retryBtn.textContent = "Retry message";
+        retryBtn.addEventListener("click", () => {
+          messages = messages.filter((item) => item !== msg);
+          renderMessages(false);
+          void sendMessage(msg.retryMessage!);
+        });
+
+        const contactLink = document.createElement("a");
+        contactLink.href = "/contact";
+        contactLink.className =
+          "text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)]";
+        contactLink.textContent = "Contact team";
+
+        actions.appendChild(retryBtn);
+        actions.appendChild(contactLink);
+        contentCol.appendChild(actions);
+      }
+
+      if (msg.sources && msg.sources.length > 0) {
+        const sourcesWrap = document.createElement("div");
+        sourcesWrap.className = "flex flex-wrap items-center gap-1.5 px-1 pt-0.5";
+
+        const label = document.createElement("span");
+        label.className =
+          "text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]";
+        label.textContent = "Sources:";
+        sourcesWrap.appendChild(label);
+
+        for (const src of msg.sources) {
+          if (src.url) {
+            const a = document.createElement("a");
+            a.href = src.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.className =
+              "inline-flex items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]";
+            a.textContent = src.title;
+            sourcesWrap.appendChild(a);
+          } else {
+            const span = document.createElement("span");
+            span.className =
+              "inline-flex items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-muted)]";
+            span.textContent = src.title;
+            sourcesWrap.appendChild(span);
+          }
+        }
+
+        contentCol.appendChild(sourcesWrap);
+      }
+
+      wrapper.appendChild(avatar);
+      wrapper.appendChild(contentCol);
+      return wrapper;
+    };
+
+    const createTypingNode = (): HTMLElement => {
+      const wrapper = document.createElement("div");
+      wrapper.id = "qryptex-chat-typing";
+      wrapper.dataset.chatBubble = "true";
+      wrapper.className = "qryptex-msg-enter flex items-start gap-2.5";
+
+      const avatar = document.createElement("div");
+      avatar.className =
+        "mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-[var(--color-accent)]/30 bg-gradient-to-br from-[var(--color-accent)]/15 to-transparent text-[10px] font-extrabold text-[var(--color-accent)]";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = "Q";
+
+      const bubble = document.createElement("div");
+      bubble.className =
+        "flex items-center gap-2.5 rounded-[20px] rounded-tl-[6px] border border-[var(--color-border)] bg-[var(--color-background)]/85 px-4 py-3 shadow-sm";
+      bubble.setAttribute("aria-label", "Assistant is preparing a response");
+
+      const dotsWrap = document.createElement("span");
+      dotsWrap.className = "flex items-center gap-1";
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement("span");
+        dot.className = "qryptex-typing-dot h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]";
+        dotsWrap.appendChild(dot);
+      }
+
+      const label = document.createElement("span");
+      label.className = "text-xs font-medium text-[var(--color-text-muted)]";
+      label.textContent = "Thinking...";
+
+      bubble.appendChild(dotsWrap);
+      bubble.appendChild(label);
+      wrapper.appendChild(avatar);
+      wrapper.appendChild(bubble);
+      return wrapper;
+    };
+
+    const renderMessages = (animateLatest = false) => {
+      messagesEl.querySelectorAll("[data-chat-bubble='true']").forEach((el) => el.remove());
+
+      if (messages.length === 0 && !isSending) {
+        welcomeEl.classList.remove("hidden");
+      } else {
+        welcomeEl.classList.add("hidden");
+        messages.forEach((msg, idx) => {
+          const shouldAnimate = animateLatest && idx === messages.length - 1;
+          messagesEl.appendChild(createMessageNode(msg, shouldAnimate));
+        });
+        if (isSending) {
+          messagesEl.appendChild(createTypingNode());
+        }
+      }
+
+      scrollToBottom();
+    };
+
+    const sendMessage = async (rawText: string) => {
+      const text = rawText.trim();
+      if (!text || isSending) return;
+
+      const historySnapshot = messages
+        .filter((m) => !m.isError)
+        .slice(-10)
+        .map((m) => ({ role: m.role, content: m.content }));
+
+      messages.push({ role: "user", content: text, timestamp: formatTime() });
+      saveMessages(messages);
+
+      input.value = "";
+      autoResizeInput();
+      isSending = true;
+      syncSendButton();
+      renderMessages(true);
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            sessionId,
+            history: historySnapshot,
+            metadata: {
+              page: window.location.pathname,
+            },
+          }),
+        });
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data?.success) {
+          const err = new Error(
+            data?.message || "Unable to get a response right now. Please try again."
+          ) as Error & { code?: string };
+          err.code = typeof data?.code === "string" ? data.code : undefined;
+          throw err;
+        }
+
+        messages.push({
+          role: "assistant",
+          content: String(data.reply ?? ""),
+          timestamp: formatTime(),
+          sources: Array.isArray(data.sources) ? data.sources : [],
+        });
+        saveMessages(messages);
+      } catch (error) {
+        const errObj = error as Error & { code?: string };
+        const message =
+          errObj instanceof Error
+            ? errObj.message
+            : "Something went wrong while contacting the assistant.";
+
+        messages.push({
+          role: "assistant",
+          content: message,
+          timestamp: formatTime(),
+          isError: true,
+          isOccupied: errObj?.code === "AGENT_OCCUPIED" || errObj?.code === "ASSISTANT_OFFLINE",
+          retryMessage: text,
+        });
+      } finally {
+        isSending = false;
+        syncSendButton();
+        renderMessages(true);
+        input.focus();
+      }
+    };
+
+    toggleBtn.addEventListener("click", () => setOpen(!isOpen));
+    closeBtn.addEventListener("click", () => setOpen(false));
+    expandBtn?.addEventListener("click", () => setExpanded(!isExpanded));
+
+    clearBtn.addEventListener("click", () => {
+      if (isSending) return;
+      messages = [];
+      sessionId = createSessionId();
+      try {
+        sessionStorage.removeItem(STORAGE_MESSAGES_KEY);
+        sessionStorage.setItem(STORAGE_SESSION_KEY, sessionId);
+      } catch {
+        // Ignore storage errors
+      }
+      renderMessages(false);
+      input.focus();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>("[data-chat-prompt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const prompt = btn.dataset.chatPrompt;
+        if (prompt) {
+          void sendMessage(prompt);
+        }
+      });
+    });
+
+    input.addEventListener("input", () => {
+      autoResizeInput();
+      syncSendButton();
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        if (!sendBtn.disabled) {
+          void sendMessage(input.value);
+        }
+      }
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void sendMessage(input.value);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isOpen) {
+        const mobileMenu = document.getElementById("mobile-menu");
+        if (mobileMenu && !mobileMenu.classList.contains("hidden")) return;
+        setOpen(false);
+      }
+    });
+
+    const contactLink = document.getElementById("qryptex-chat-contact-link");
+    contactLink?.addEventListener("click", () => {
+      if (window.innerWidth < 768) {
+        setOpen(false);
+      }
+    });
+
+    renderMessages(false);
+    syncSendButton();
+  }
+
+  initQryptexChatbot();
+  document.addEventListener("astro:page-load", initQryptexChatbot);
+</script>

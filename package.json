@@ -12,23 +12,29 @@
     "astro": "astro",
     "typecheck": "astro sync && tsc --noEmit",
     "test:seo": "node scripts/seo-audit.mjs",
-    "check:seo": "pnpm run build && pnpm run test:seo"
+    "check:seo": "pnpm run build && pnpm run test:seo",
+    "preview:cf": "astro build && wrangler dev",
+    "deploy:cf": "astro build && wrangler deploy",
+    "runtime:index": "node scripts/index-website-knowledge.mjs",
+    "runtime:typecheck": "tsc -p packages/core/tsconfig.json && tsc -p packages/providers-gemini/tsconfig.json && tsc -p packages/adapters-postgres/tsconfig.json && tsc -p packages/adapters-cloudflare/tsconfig.json && tsc -p apps/server/tsconfig.json && tsc -p apps/worker/tsconfig.json",
+    "runtime:test": "node --experimental-strip-types --test packages/core/tests/*.test.ts packages/providers-gemini/tests/*.test.ts packages/adapters-postgres/tests/*.test.ts packages/adapters-cloudflare/tests/*.test.ts"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^13.7.0",
     "@astrojs/sitemap": "^3.7.3",
-    "@tailwindcss/vite": "^4.3.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "resend": "^6.12.4",
     "sanitize-html": "^2.17.4",
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@astrojs/vercel": "^10.0.8",
     "@tailwindcss/typography": "^0.5.20",
     "@types/sanitize-html": "^2.16.1",
     "astro": "^6.4.4",
     "autoprefixer": "^10.5.0",
     "postcss": "^8.5.15",
-    "tailwindcss": "^4.3.0",
-    "typescript": "^6.0.3"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.173.1"
   }
 }

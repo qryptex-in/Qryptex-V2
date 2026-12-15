@@ -1,0 +1,59 @@
+name = "qryptex-agent-runtime"
+main = "src/index.ts"
+compatibility_date = "2026-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_ENV = "production"
+RUNTIME_ADAPTER = "cloudflare"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+ALLOWED_ORIGINS = "https://qryptex.in,http://localhost:4321"
+MAX_USERS = "5"
+MAX_CONCURRENT_AGENT_SLOTS = "4"
+
+# Provision D1 database and set database_id before deploying:
+[[d1_databases]]
+binding = "DB"
+database_name = "qryptex-agent-runtime"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "../../packages/adapters-cloudflare/migrations"
+
+# Provision KV namespace for non-authoritative rate limiting:
+[[kv_namespaces]]
+binding = "CACHE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Provision Cloudflare Queue for async workflow/task dispatch:
+[[queues.producers]]
+binding = "TASK_QUEUE"
+queue = "qryptex-agent-tasks"
+
+[[queues.consumers]]
+queue = "qryptex-agent-tasks"
+max_batch_size = 5
+max_batch_timeout = 5
+max_retries = 3
+dead_letter_queue = "qryptex-agent-tasks-dlq"
+
+# Durable Object enforcing atomic MAX_CONCURRENT_AGENT_SLOTS = 4 across edge isolates:
+[[durable_objects.bindings]]
+name = "CONCURRENCY_DO"
+class_name = "AgentConcurrencyDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AgentConcurrencyDO"]
+
+# Durable multi-step Cloudflare Workflow:
+[[workflows]]
+name = "qryptex-workflow"
+binding = "QRYPTEX_WORKFLOW"
+class_name = "QryptexWorkflow"
+
+# Scheduled job cron trigger (every minute):
+[triggers]
+crons = ["* * * * *"]
+
+# Required Worker secrets (set via `wrangler secret put`):
+# - GEMINI_API_KEY
+# - SESSION_SIGNING_SECRET

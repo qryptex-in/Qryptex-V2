@@ -101,7 +101,7 @@ function resolveDistAsset(urlOrPath) {
   const parsed = urlOrPath.startsWith("http")
     ? new URL(urlOrPath)
     : new URL(urlOrPath, SITE_ORIGIN);
-  const clean = parsed.pathname;
+  const clean = decodeURIComponent(parsed.pathname);
   if (clean.startsWith("/_vercel/image")) {
     const target = parsed.searchParams.get("url");
     if (!target) return false;
@@ -122,16 +122,24 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-// 2. Verify vercel.json & robots.txt, llms.txt, manifest, icons, OG image
-const vercelJsonPath = path.join(ROOT_DIR, "vercel.json");
-assert(fs.existsSync(vercelJsonPath), "vercel.json", "vercel.json is missing");
-if (fs.existsSync(vercelJsonPath)) {
+// 2. Verify wrangler.jsonc & robots.txt, llms.txt, manifest, icons, OG image
+const wranglerPath = path.join(ROOT_DIR, "wrangler.jsonc");
+assert(fs.existsSync(wranglerPath), "wrangler.jsonc", "wrangler.jsonc is missing");
+if (fs.existsSync(wranglerPath)) {
   try {
-    const vcfg = JSON.parse(fs.readFileSync(vercelJsonPath, "utf8"));
-    assert(vcfg.trailingSlash === false, "vercel.json", "Expected trailingSlash: false");
-    assert(vcfg.cleanUrls === true, "vercel.json", "Expected cleanUrls: true");
+    const wcfg = JSON.parse(fs.readFileSync(wranglerPath, "utf8"));
+    assert(
+      wcfg?.assets?.html_handling === "drop-trailing-slash",
+      "wrangler.jsonc",
+      'Expected assets.html_handling: "drop-trailing-slash"'
+    );
+    assert(
+      wcfg?.main === "@astrojs/cloudflare/entrypoints/server",
+      "wrangler.jsonc",
+      'Expected main: "@astrojs/cloudflare/entrypoints/server"'
+    );
   } catch (err) {
-    fail("vercel.json", `Invalid JSON in vercel.json: ${err.message}`);
+    fail("wrangler.jsonc", `Invalid JSON in wrangler.jsonc: ${err.message}`);
   }
 }
 

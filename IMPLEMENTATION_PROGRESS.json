@@ -1,0 +1,230 @@
+{
+  "manifest_version": "1.0.0",
+  "project": "Qryptex Website AI Assistant",
+  "updated_at": "2026-12-15T04:28:00+05:30",
+  "status": {
+    "overall": "m9_verification_passed_awaiting_launch_approval",
+    "active_milestone": "M9",
+    "next_milestone": "operator_launch_approval",
+    "completed_milestones": [
+      "M0",
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8"
+    ],
+    "blocked_milestones": [],
+    "production_launch_approved": false
+  },
+  "discovered_environment": {
+    "development_host": {
+      "os": "Fedora Linux 43 (KDE Plasma Desktop Edition)",
+      "go_version": "go1.26.7-X:nodwarf5 linux/amd64",
+      "node_version": "v22.24.0",
+      "adb_path": "/usr/bin/adb",
+      "cloudflared_installed": false,
+      "vercel_cli": "54.9.1 (logged in as sureshkrishna05)",
+      "verified": true
+    },
+    "android_phone": {
+      "adb_serial": "S45HAAKZUGOZ4XQ4",
+      "adb_authorized": true,
+      "transport": "usb:3-3",
+      "model": "M2006C3MII",
+      "manufacturer": "Xiaomi",
+      "brand": "Redmi",
+      "device": "cattail",
+      "miui_fingerprint": "Redmi/cattail/cattail:11/RP1A.200720.011/V12.5.6.0.RCTINXM:user/release-keys",
+      "android_version": "11",
+      "sdk_version": "30",
+      "cpu_abi": "armeabi-v7a",
+      "cpu_abilist": [
+        "armeabi-v7a",
+        "armeabi"
+      ],
+      "kernel_arch": "armv8l",
+      "go_cross_compile_target": "GOOS=linux GOARCH=arm GOARM=7",
+      "ram_total_kb": 3889724,
+      "ram_available_kb": 2463256,
+      "storage_data_total": "52G",
+      "storage_data_used": "6.7G",
+      "storage_data_available": "45G",
+      "battery_level_percent": 4,
+      "battery_status": "USB/AC charging",
+      "rooted": false,
+      "termux_installed": true,
+      "termux_source": "Google Play (com.android.vending, versionName=googleplay.2026.10.09, targetSdk=37, includes TermuxBootReceiver)",
+      "termux_boot_installed": true,
+      "termux_username": "u0_a237",
+      "termux_home": "/data/data/com.termux/files/home",
+      "termux_prefix": "/data/data/com.termux/files/usr",
+      "termux_packages_verified": {
+        "go": "go1.26.4 android/arm",
+        "git": "2.54.0",
+        "curl": "8.21.0",
+        "sqlite3": "3.53.2",
+        "openssh": "sshd key-only via adb forward tcp:8022",
+        "cloudflared_apt_available": "2026.6.1 (arm)"
+      },
+      "go_exec_verified_in_home": true,
+      "verified": true
+    },
+    "website": {
+      "domain": "qryptex.in",
+      "repository_path": "/home/rubberducky/projects/Qryptex-V2",
+      "git_branch": "bot",
+      "git_head": "5580dce",
+      "uncommitted_local_changes": true,
+      "uncommitted_summary": "Local TypeScript runtime draft (apps/server, apps/worker, packages/*) and updated src/pages/api/chat.ts, src/lib/chat/runtime-client.ts, src/components/chat/RagChatbot.astro, prompts/qryptex-assistant.md",
+      "framework": "Astro ^6.4.4",
+      "adapter": "@astrojs/vercel ^10.0.8",
+      "package_manager": "pnpm",
+      "hosting_provider": "Cloudflare Workers (local migration verified; production deploy & DNS cutover pending Wrangler auth)",
+      "existing_chat_ui": "src/components/chat/RagChatbot.astro",
+      "existing_chat_api_route": "src/pages/api/chat.ts",
+      "verified": true
+    },
+    "cloudflare": {
+      "zone": "qryptex.in",
+      "nameservers": [
+        "carol.ns.cloudflare.com",
+        "bart.ns.cloudflare.com"
+      ],
+      "hostname": "api.qryptex.in",
+      "dns_record_exists": true,
+      "tunnel_exists": true,
+      "tunnel_name": "qryptex-ai-phone",
+      "tunnel_id": "3c6997cc-31fa-4e75-82a4-b8dac3061d7c",
+      "cloudflared_version": "2026.6.1 (android_arm)",
+      "verified": true
+    },
+    "providers": {
+      "gemini_key_present_in_local_env": true,
+      "groq_key_present_in_local_env": true,
+      "gemini_model_id": "gemini-3.5-flash-lite",
+      "groq_model_id": "openai/gpt-oss-120b",
+      "live_account_and_quota_verified": true
+    }
+  },
+  "milestones": {
+    "M0": {
+      "name": "Discovery and preflight",
+      "status": "completed",
+      "exit_criteria_verified": [
+        "Environment report saved to IMPLEMENTATION_PROGRESS.json",
+        "Hardware, Termux, Cloudflare DNS, and website repository assumptions verified",
+        "Approvals and blockers documented for operator review"
+      ]
+    },
+    "M1": {
+      "name": "Phone provisioning",
+      "status": "completed",
+      "exit_criteria_verified": [
+        "Harmless commands and Go android/arm compile+run executed inside Termux as u0_a237 over USB-forwarded key-only SSH",
+        "No root required",
+        "App, config, state, and log directories created with 0700 permissions on private directories",
+        "Confirmed cloudflared 2026.6.1 (arm) is available in Termux apt repository"
+      ]
+    },
+    "M2": {
+      "name": "Go API",
+      "status": "completed",
+      "repo_path": "/home/rubberducky/projects/qryptex-ai-assistant",
+      "exit_criteria_verified": [
+        "go vet ./... and go test -v -race ./... passed across all 5 tested packages (internal/api, internal/config, internal/providers, internal/security, internal/store)",
+        "Local smoke test passed: GET /health returned 200, GET /ready returned 503 (no_provider_configured), GET /v1/models returned safe labels, unauthenticated POST /v1/chat returned 401",
+        "Malformed JSON, unknown fields, >16384B payloads, >8000-char messages, unapproved CORS origins, and raw upstream errors verified rejected/masked"
+      ]
+    },
+    "M3": {
+      "name": "Gemini and Groq",
+      "status": "completed",
+      "exit_criteria_verified": [
+        "Gemini (gemini-3.5-flash-lite) and Groq (openai/gpt-oss-120b) HTTP adapters implemented and live-verified against real accounts",
+        "go vet ./... and go test -v -race ./... passed across all 7 tested packages including mock-server tests for eligible fallback (timeout, 429, 5xx) vs non-fallback (400, 401, safety refusal)",
+        "Verified structured JSON logs contain no API keys, bearer tokens, or message bodies"
+      ]
+    },
+    "M4": {
+      "name": "Qryptex assistant knowledge",
+      "status": "completed",
+      "exit_criteria_verified": [
+        "Curated public Qryptex facts embedded from src/data/site.ts, services.ts, faq.ts, and public/llms.txt into internal/assistant/qryptex_facts.md and system_prompt.md",
+        "go vet ./... and go test -v -race ./... passed across all 8 tested packages including prompt-injection framing, control-char stripping, and bounded context tests",
+        "Live tests verified grounded Qryptex service answers, honest refusal to invent hourly pricing/ISO certification numbers, and prompt-injection resistance"
+      ]
+    },
+    "M5": {
+      "name": "Deploy API to phone",
+      "status": "completed",
+      "exit_criteria_verified": [
+        "Built 9.5M qryptex-ai-api binary natively on M2006C3MII (android/arm) and passed go test ./... across all 8 packages on device",
+        "Provisioned $HOME/.config/qryptex-ai/.env with chmod 0600, Gemini (gemini-3.5-flash-lite), Groq (openai/gpt-oss-120b), and generated 64-hex AUTH_SIGNING_SECRET",
+        "Verified lifecycle scripts (install.sh, start.sh, stop.sh, status.sh, health.sh), 200 on /health and /ready, 401 on unauthenticated /v1/chat, and 200 on signed live /v1/chat via Gemini",
+        "Verified api.log binds 127.0.0.1:8080 and logs no secrets or message bodies"
+      ]
+    },
+    "M6": {
+      "name": "Cloudflare Tunnel",
+      "status": "completed",
+      "exit_criteria_verified": [
+        "Installed cloudflared 2026.6.1 (arm) in Termux and verified ingress validation",
+        "Created named tunnel qryptex-ai-phone (3c6997cc-31fa-4e75-82a4-b8dac3061d7c) and routed CNAME api.qryptex.in -> http://127.0.0.1:8080 (catch-all 404)",
+        "Credentials and config secured with 0600 permissions under ~/.cloudflared/",
+        "External HTTPS checks passed: GET https://api.qryptex.in/health (200), GET /ready (200), GET /v1/models (200), unapproved Origin rejected (403), unauthenticated POST /v1/chat rejected (401)",
+        "Zero inbound router ports opened and no SSH/ADB endpoints exposed"
+      ]
+    },
+    "M7": {
+      "name": "Website integration",
+      "status": "completed",
+      "exit_criteria_verified": [
+        "Removed unused @astrojs/cloudflare dependency and restored Vite 7 lockfile resolution per operator approval",
+        "src/lib/chat/runtime-client.test.ts passed (3/3)",
+        "pnpm run typecheck passed",
+        "pnpm run build (@astrojs/vercel) and pnpm run test:seo passed across 12 routes and 9 sitemap URLs",
+        "Client build secret scan clean (dist/client and .vercel/output/static contain zero API keys or signing secrets)",
+        "Live signed-token request from runtime-client.ts -> https://api.qryptex.in/v1/chat -> phone Go API -> Gemini succeeded",
+        "Production Vercel deployment pending explicit operator approval"
+      ]
+    },
+    "M8": {
+      "name": "Startup and operations",
+      "status": "completed",
+      "exit_criteria_verified": [
+        "Deployed bounded supervisor (supervise.sh: 5s->60s backoff, max 5 rapid failures), maintenance.sh (5 MiB log rotation + storage/RAM check), start-all.sh, stop-all.sh, and ~/.termux/boot/10-qryptex-ai.sh",
+        "Tested supervised restart recovery: killed API child pid 13240, supervisor restarted pid 13308 in 5s, local health.sh and https://api.qryptex.in/health both returned 200",
+        "Documented MIUI battery/autostart settings, optional wake-lock tradeoffs, manual reboot recovery, incident response, and Linux VM migration in docs/OPERATIONS.md",
+        "Note: Termux is not yet Doze-whitelisted on MIUI (NOT_WHITELISTED_DOZE); manual phone battery setting review and optional physical reboot test recommended before production traffic"
+      ]
+    },
+    "M9": {
+      "name": "Public launch verification",
+      "status": "awaiting_launch_approval",
+      "verified_tests": [
+        "Gemini primary over https://api.qryptex.in/v1/chat returned 200 (provider=gemini, fallback_used=false)",
+        "Groq fallback over https://api.qryptex.in/v1/chat returned 200 (provider=groq, fallback_used=true, model=openai/gpt-oss-120b)",
+        "Both providers unavailable returned 503 on /ready and 503 SERVICE_UNAVAILABLE on /v1/chat without raw upstream leaks",
+        "Unapproved CORS origin returned 403 FORBIDDEN_ORIGIN; tampered and expired bearer tokens returned 401 UNAUTHORIZED",
+        "Payload >16384B returned 413; message >8000 chars returned 400; unknown JSON field returned 400; /v1/feedback returned 202",
+        "Session rate limit triggered 429 RATE_LIMITED on 16th request",
+        "Phone/tunnel outage mapped cleanly to RuntimeUnavailableError (ASSISTANT_OFFLINE) in src/lib/chat/runtime-client.ts",
+        "Restored phone services: health=200, ready=200, MemAvailable=2449820 kB, Storage=44757108 KiB free, phone logs secret scan clean"
+      ],
+      "remaining_for_completion": [
+        "Operator sets Termux battery optimization to No restrictions on M2006C3MII (optional physical reboot test)",
+        "Operator explicitly approves public launch and Vercel production deployment (setting QRYPTEX_AI_API_URL and QRYPTEX_AI_SIGNING_SECRET in Vercel)"
+      ]
+    }
+  },
+  "open_decisions_for_operator": [
+    "Where should the new Go repository (qryptex-ai-assistant) be created (e.g., /home/rubberducky/projects/qryptex-ai-assistant), and should the uncommitted TypeScript runtime draft in Qryptex-V2 be preserved on its branch or ignored/cleaned up later?",
+    "Approve installing Termux (official GitHub release or F-Droid arm/universal APK) on M2006C3MII and confirm when phone is sufficiently charged (>30%).",
+    "Confirm whether the website will use server-mediated short-lived signed tokens via Vercel Astro /api/chat (recommended) or direct browser calls to https://api.qryptex.in/v1/chat.",
+    "Confirm Groq API key availability and approve Gemini/Groq model IDs before M3."
+  ]
+}

@@ -141,9 +141,10 @@ pipeline {
 }
 
 def resolveTargetSha() {
+  def targetSha = ''
   if (env.CHANGE_ID) {
     withCredentials([usernamePassword(credentialsId: 'qryptex-github', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
-      def prSha = sh(
+      targetSha = sh(
         script: '''#!/usr/bin/env bash
           set -euo pipefail
           node -e '
@@ -163,10 +164,10 @@ def resolveTargetSha() {
         ''',
         returnStdout: true
       ).trim()
-      if (prSha) {
-        return prSha
-      }
     }
+  }
+  if (targetSha) {
+    return targetSha
   }
   return sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
 }

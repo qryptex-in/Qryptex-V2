@@ -24,8 +24,12 @@
         "binding": "SESSION",
         "id": "6a6f9ae2e060483d96a0e844e38faed0"
       }
-    ]
-  }
+    ],
+    "vars": {
+      "QRYPTEX_AI_API_URL": "https://api.qryptex.in",
+      "QRYPTEX_AI_TIMEOUT_MS": "30000"
+    }
+  },
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",

@@ -12,10 +12,21 @@ pipeline {
     ASTRO_TELEMETRY_DISABLED = '1'
     CI = 'true'
     WRANGLER_HIDE_BANNER = 'true'
+    GITHUB_REPO = 'qryptex-in/Qryptex-V2'
+    STATUS_CONTEXT = 'Jenkins CI'
     PATH = "${env.WORKSPACE}/.pnpm-bin/node_modules/.bin:${env.PATH}"
   }
 
   stages {
+    stage('Report GitHub Pending') {
+      steps {
+        script {
+          env.TARGET_SHA = resolveTargetSha()
+          reportGitHubStatus('pending', 'Jenkins CI build started')
+        }
+      }
+    }
+
     stage('Check Toolchain') {
       steps {
         sh '''#!/usr/bin/env bash
@@ -42,7 +53,7 @@ pipeline {
       steps {
         sh '''#!/usr/bin/env bash
           set -euo pipefail
-          node --experimental-strip-types --test src/lib/chat/runtime-client.test.ts
+          node --experimental-strip-types --test src/lib/chat/*.test.ts
           pnpm run typecheck
         '''
       }
@@ -73,7 +84,10 @@ pipeline {
 
     stage('Deploy to Cloudflare Workers') {
       when {
-        branch 'main'
+        allOf {
+          branch 'main'
+          not { changeRequest() }
+        }
       }
       steps {
         withCredentials([
@@ -90,7 +104,10 @@ pipeline {
 
     stage('Post-Deploy Smoke Check') {
       when {
-        branch 'main'
+        allOf {
+          branch 'main'
+          not { changeRequest() }
+        }
       }
       steps {
         sh '''#!/usr/bin/env bash
@@ -101,6 +118,91 @@ pipeline {
           echo "${chat_status}" | grep -q '"configured":true'
         '''
       }
+    }
+  }
+
+  post {
+    success {
+      script {
+        reportGitHubStatus('success', 'Jenkins CI checks passed')
+      }
+    }
+    failure {
+      script {
+        reportGitHubStatus('failure', 'Jenkins CI checks failed')
+      }
+    }
+    aborted {
+      script {
+        reportGitHubStatus('error', 'Jenkins CI build aborted')
+      }
+    }
+  }
+}
+
+def resolveTargetSha() {
+  def targetSha = ''
+  if (env.CHANGE_ID) {
+    withCredentials([usernamePassword(credentialsId: 'qryptex-github', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+      targetSha = sh(
+        script: '''#!/usr/bin/env bash
+          set -euo pipefail
+          node -e '
+            (async () => {
+              const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPO}/pulls/${process.env.CHANGE_ID}`, {
+                headers: {
+                  Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                  Accept: "application/vnd.github+json",
+                  "User-Agent": "Qryptex-Jenkins-CI"
+                }
+              });
+              if (!res.ok) throw new Error(`GitHub PR lookup failed: HTTP ${res.status}`);
+              const data = await res.json();
+              process.stdout.write(data.head.sha);
+            })().catch((err) => { console.error(err); process.exit(1); });
+          '
+        ''',
+        returnStdout: true
+      ).trim()
+    }
+  }
+  if (targetSha) {
+    return targetSha
+  }
+  return sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+}
+
+def reportGitHubStatus(String state, String description) {
+  def sha = env.TARGET_SHA ?: ''
+  if (!sha) {
+    sha = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+  }
+  withCredentials([usernamePassword(credentialsId: 'qryptex-github', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+    withEnv(["GH_STATE=${state}", "GH_DESC=${description}", "GH_SHA=${sha}"]) {
+      sh '''#!/usr/bin/env bash
+        set -euo pipefail
+        node -e '
+          (async () => {
+            const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPO}/statuses/${process.env.GH_SHA}`, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                Accept: "application/vnd.github+json",
+                "Content-Type": "application/json",
+                "User-Agent": "Qryptex-Jenkins-CI"
+              },
+              body: JSON.stringify({
+                state: process.env.GH_STATE,
+                target_url: process.env.BUILD_URL || "",
+                description: (process.env.GH_DESC || "").slice(0, 140),
+                context: process.env.STATUS_CONTEXT
+              })
+            });
+            if (!res.ok) throw new Error(`GitHub status update failed: HTTP ${res.status}`);
+            console.log(`GitHub status ${process.env.GH_STATE} -> HTTP ${res.status}`);
+          })().catch((err) => { console.error(err); process.exit(1); });
+        '
+      '''
     }
   }
 }
